@@ -1,161 +1,182 @@
 # CAD Agent
 
-An AI assistant for electrical drafting in BricsCAD. It runs in Claude Code and controls its own BricsCAD window. It does the repetitive drafting, and you make every design decision.
+CAD Agent is an AI assistant for electrical drafting in BricsCAD. It runs inside Claude Code and works in its own BricsCAD window, taking care of the repetitive drafting. Design decisions are left to you.
 
-**Status: working prototype.** It has been used on live projects, but expect rough edges. Check everything it produces.
+> **Status:** working prototype. It has been used on live projects, but there are still rough edges, so check everything it produces.
 
-## What it does
+## What it can do
 
-| Job | What you get |
+| Ask it to | You get |
 |---|---|
-| Set up a project | Project folders, the architect's files filed and locked, a project memory file |
-| Clean background | The architect's drawing stripped to what you need and greyed out |
-| Revision run | What changed between the architect's revisions, your items that are affected, and proposed fixes |
-| Finalise after review | Your accept/reject decisions applied, title block updated, BOQ counts |
-| New layout | A first draft of small power, lighting or reticulation, in the firm's drafting style |
-| Apply mark-ups | A reviewer's comments applied, each change marked, skipped comments flagged |
+| Set up a project | Project folders, the architect's files filed and locked, and a project memory file |
+| Clean a background | The architect's drawing stripped back to what you need and greyed out |
+| Run a revision | What changed between the architect's revisions, which of your items are affected, and proposed fixes |
+| Finalise after review | Your accept/reject decisions applied, the title block updated, and BOQ counts |
+| Draft a new layout | A first draft of small power, lighting or reticulation in the firm's drafting style |
+| Apply mark-ups | A reviewer's comments applied with each change marked, and anything it skipped flagged |
 
-It won't decide design loads, cable sizes, protection, diversity or DB positions. It leaves those as TBC or puts proposals on a review layer.
+## What it won't do
+
+- Make engineering decisions. Design loads, cable sizes, protection, diversity and DB positions are left as TBC or drawn as proposals on a review layer.
+- Edit or save over an original. Architect files, reference projects and resources are made read-only when they're filed, and the safety guard blocks any writes to them.
+- Change your work unless you asked it to in that session.
+- Start other programs or write anywhere outside `C:\CAD-Agent`.
+- Delete anything apart from its own scratch files and the `.bak` files BricsCAD leaves next to its drawings.
 
 ## What you need
 
-- A Windows 10 or 11 PC.
-- **BricsCAD** (any licence level, including Lite). The agent starts its own copy. Only one copy of each BricsCAD version can run at a time, so either close yours while the agent works, or install a second version for the agent if your licence allows.
-- **Python 3.11 or later**, from [python.org](https://www.python.org/downloads/windows/). Tick "Add python.exe to PATH" when installing.
-- **Claude Code**, with a Claude plan that includes it (Pro, Max, Team or Enterprise, or a Console account). The free plan doesn't.
-- **Git**, to download this repo. [Git for Windows](https://git-scm.com/downloads/win) also gives Claude Code a Bash shell, which is optional.
-- Access to this GitHub repo.
+- A Windows 10 or 11 PC
+- BricsCAD, any licence level including Lite (see the note below)
+- Python 3.11 or later, from [python.org](https://www.python.org/downloads/windows/)
+- Claude Code, on a Claude plan that includes it (Pro, Max, Team, Enterprise or a Console account). The free plan doesn't include it.
+- Git, to download the repo. [Git for Windows](https://git-scm.com/downloads/win) also gives Claude Code a Bash shell, which is handy but optional.
+- Access to this GitHub repo
 
-## One-time setup (about 20 minutes)
+**A note on BricsCAD:** the agent starts its own copy, and only one copy of each BricsCAD version can run at a time. Either close yours while the agent is working, or install a second version just for the agent if your licence allows it.
 
-1. **Install Python** from python.org, with "Add python.exe to PATH" ticked. Open PowerShell and check:
+## Setup
+
+You only need to do this once. It takes about 20 minutes. Run all the commands in PowerShell.
+
+1. **Install Python** from python.org. Tick "Add python.exe to PATH" during the install, then check it worked:
    ```powershell
    python --version
    ```
-2. **Install Claude Code** in PowerShell, then open a new PowerShell window and check it works:
+
+2. **Install Claude Code**, then open a new PowerShell window and check it:
    ```powershell
    irm https://claude.ai/install.ps1 | iex
    claude --version
    ```
-   If the office PC blocks the script, ask IT, or try `winget install Anthropic.ClaudeCode`.
-3. **Download the agent to `C:\CAD-Agent`.** Use exactly this folder, because the agent's rules expect it.
+   If the office PC blocks the script, try `winget install Anthropic.ClaudeCode` or ask IT.
+
+3. **Download the agent into `C:\CAD-Agent`.** It has to be this exact folder, because the agent's rules point there.
    ```powershell
    cd C:\
    git clone https://github.com/RaiyanS20/CAD-Agent.git
    ```
+
 4. **Install the BricsCAD connection:**
    ```powershell
    python -m pip install --user bricscad-mcp==0.2.0
    ```
-5. **Point the connection at your Python.** Copy `.mcp.json.example` to `.mcp.json`. Find your Python's path with the command below, and put it in `command`, with every `\` doubled (for example `C:\\Users\\you\\AppData\\Local\\Programs\\Python\\Python313\\python.exe`).
+
+5. **Point the connection at your Python.** Copy `.mcp.json.example` to `.mcp.json`. Then find your Python path:
    ```powershell
    (Get-Command python).Source
    ```
-6. **Add the firm's files.** These stay on your PC and never go to GitHub:
-   - `resources\blocks\`: the block library.
-   - `resources\standards\`: SANS documents and other guides.
-   - `reference projects\`: two or three finished projects (DWG and PDF) whose drafting style the agent should copy.
+   Paste it into the `command` field, doubling every backslash. For example:
+   `C:\\Users\\you\\AppData\\Local\\Programs\\Python\\Python313\\python.exe`
+
+6. **Add the firm's files.** These stay on your PC and are never pushed to GitHub.
+   - `resources\blocks\` for the block library
+   - `resources\standards\` for SANS documents and other guides
+   - `reference projects\` for two or three finished projects (DWG and PDF) whose drafting style the agent should follow
+
 7. **Start Claude Code in the folder:**
    ```powershell
    cd C:\CAD-Agent
    claude
    ```
-   Log in when asked, and approve the `bricscad` server. Then type `/project-setup`. The agent checks everything and fixes what it can. If steps 4 and 5 didn't work, it will do them for you.
+   Log in when asked and approve the `bricscad` server. Then type `/project-setup`. The agent checks the setup and fixes what it can, so if step 4 or 5 gave you trouble, it will sort those out here.
+
 8. **Check the safety guard works:**
    ```powershell
    python -B .claude\hooks\test_guard.py
    ```
-   The last line should say `failures: 0`.
+   The last line should read `failures: 0`.
 
 ## Using it
 
-### Start a session
+### Starting a session
 
 ```powershell
 cd C:\CAD-Agent
 claude
 ```
 
-Close your own BricsCAD if it's the same version the agent uses. Don't click in the agent's BricsCAD window. It's working.
+First close your own BricsCAD if it's the same version the agent uses. Once the agent opens its BricsCAD window, leave that window alone while it works.
 
-### Give it a job
+### Giving it a job
 
-Drop new files into `inbox\`, then type what you want. Talk to it like you would to a junior drafter. Some examples:
+Put any new files in `inbox\`, then type what you want, the same way you'd brief a junior drafter. For example:
 
-| You want to | Type |
+| To do this | Type something like |
 |---|---|
 | Start a new project | `New project DEMO-01, office fit-out. The architect's ground floor plan is in the inbox. Set it up and make a clean background.` |
 | Process a new revision | `Rev C for DEMO-01 is in the inbox. Do a revision run. Quick mode.` |
-| Give decisions after a revision | `DEMO-01 Rev C: accept P1 and P3, reject P2, move F4 300 mm left.` |
+| Reply with your decisions | `DEMO-01 Rev C: accept P1 and P3, reject P2, move F4 300 mm left.` |
 | Draft a new layout | `Draft the small power layout for DEMO-01 from the client brief in the inbox.` |
 | Apply review comments | `The reviewer's mark-ups for DEMO-01 are in the inbox. Apply them. Quick mode.` |
-| Run a skill by name | `/clean-background` or `/revision-run`, then say which project |
 
-### Get fewer questions
-
-The agent asks before it guesses. That is safer, but it can be tiring. To cut the questions down:
-
-1. **Say "quick mode"** (or "just do it"). It stops asking, makes the safest choice, flags it, and lists every assumption at the top of its report. Proposals still go on review layers, so a wrong guess costs nothing.
-2. **Fill in a job brief.** Copy `templates\job-brief.md` to `projects\<job>\brief.md`, or paste it into the chat. Anything you fill in, it won't ask about.
-3. **Keep `firm-defaults.md` up to date** (in `.claude\agent\`). It holds the firm's layers, colours, symbols, sheet numbers and title block. The agent reads it before asking anything. Items marked **(confirm)** need checking once.
-4. **Reply "defaults"** to its first set of questions if its suggested answers are fine. It asks everything in one message, with a suggested answer for each.
-
-The first job on a project runs in careful mode by default. Later jobs run in quick mode.
-
-Even in quick mode, it always stops if:
-- an action would change an original or write outside `C:\CAD-Agent`;
-- the building moved, rotated or changed scale between revisions;
-- BricsCAD shows a dialog, crashes, or a file is locked;
-- the counts don't add up.
-
-### Permission prompts
-
-Claude Code asks before risky actions. A safety guard (`.claude\hooks\guard.py`) checks the agent's LISP, saves and file commands first:
-- clearly safe: it approves them, so you aren't asked;
-- breaks a rule (for example, saving over an architect's original): it blocks them;
-- not sure: Claude Code asks you as usual.
-
-If you get asked about every LISP run, the guard isn't running. Check that `python --version` works in PowerShell.
+You can also run a skill directly by typing its name, such as `/clean-background` or `/revision-run`, and then telling it which project.
 
 ### What you get back
 
-- `projects\<job>\drawings\`: new drawings, as new versions (v1, v2 ...). It never overwrites your work.
-- `projects\<job>\reports\`: one plain-English report per job. It starts with what you need to check or decide.
-- Review layers, which don't plot:
-  - `Z-REVIEW-ARCH-CHANGES`: clouds around what the architect changed (C1, C2 ...).
-  - `Z-REVIEW-FLAGS`: your items that need a look (F1, F2 ...).
-  - `Z-REVIEW-PROPOSED`: suggested fixes, as copies (P1, P2 ...). Accept or reject them in your reply.
-  - `Z-REVIEW-FEEDBACK`: changes made from a reviewer's comments (FB1, FB2 ...).
-- `.claude\agent\projects\<job>.md`: the agent's memory of the project, holding your decisions, rules and history. You can edit it.
+- New drawings go in `projects\<job>\drawings\` as new versions (v1, v2 and so on). Your existing drawings are never overwritten.
+- Each job gets a short report in `projects\<job>\reports\`. The first section lists what you need to check or decide.
+- The agent keeps notes on each project in `.claude\agent\projects\<job>.md`: your decisions, any project rules, and a history of jobs. You can edit this file yourself.
 
-## What it will never do
+Everything it wants you to look at goes on four review layers. None of them plot.
 
-- Edit or save over an original. Architect files, reference projects and resources are made read-only when filed, and the guard blocks writes to them.
-- Change your work unless you told it to in that session.
-- Make engineering decisions.
-- Start other programs, write outside `C:\CAD-Agent`, or delete anything except its own scratch files and the `.bak` files BricsCAD leaves beside its drawings.
+| Layer | What's on it | Labels |
+|---|---|---|
+| `Z-REVIEW-ARCH-CHANGES` | Clouds around what the architect changed | C1, C2 ... |
+| `Z-REVIEW-FLAGS` | Your items that need a look | F1, F2 ... |
+| `Z-REVIEW-PROPOSED` | Suggested fixes, drawn as copies | P1, P2 ... |
+| `Z-REVIEW-FEEDBACK` | Changes made from a reviewer's comments | FB1, FB2 ... |
+
+Use these labels when you reply, for example "accept P1, reject P2".
+
+### Getting fewer questions
+
+The agent would rather ask than guess. On the first job for a project it runs in careful mode and checks things with you. Later jobs on that project run in quick mode.
+
+If it's asking too much:
+
+- **Say "quick mode"** (or "just do it"). It stops asking, picks the safest option, and lists every assumption at the top of its report. Proposals still go on review layers, so you can simply reject a wrong guess.
+- **Fill in a job brief.** Copy `templates\job-brief.md` to `projects\<job>\brief.md`, or paste it into the chat. It won't ask about anything you've filled in.
+- **Keep `.claude\agent\firm-defaults.md` up to date.** It holds the firm's layers, colours, symbols, sheet numbers and title block, and the agent reads it before asking you anything. Items marked **(confirm)** only need checking once.
+- **Reply "defaults"** to its first round of questions. It sends all its questions in one message with a suggested answer for each, so this accepts them all.
+
+Even in quick mode, it will always stop and check with you if:
+
+- an action would change an original or write outside `C:\CAD-Agent`
+- the building has moved, rotated or changed scale between revisions
+- BricsCAD shows a dialog or crashes, or a file is locked
+- the counts don't add up
+
+### Permission prompts
+
+Claude Code asks you before doing anything risky. A safety guard (`.claude\hooks\guard.py`) looks at the agent's LISP, save and file commands first:
+
+- If a command is clearly safe, the guard approves it and you aren't asked.
+- If it breaks a rule, such as saving over an architect's original, the guard blocks it.
+- If the guard isn't sure, Claude Code asks you as normal.
+
+If you're being asked about every single LISP run, the guard isn't running. Check that `python --version` works in PowerShell.
 
 ## Known limitations
 
-- **Revision runs:** the flagging and proposal steps haven't been tested on a real electrical drawing yet. Check flags carefully, and report what it missed.
-- **Crashes:** BricsCAD crashed twice during big jobs in December 2026. The agent works on copies, so nothing was lost, but expect the odd restart.
-- **Very large drawings** (around 300 000 objects) are slow and need dumping in parts.
-- **Symbols:** until `resources\blocks\` is filled, it invents simple symbols and marks them "NEW SYMBOL".
-- **The BricsCAD connection** (bricscad-mcp 0.2.0) is early-stage software.
-- **Project memory is per PC.** Two people on the same project don't share the agent's project file yet.
+- The flagging and proposal steps in revision runs haven't been tested on a real electrical drawing yet. Check its flags carefully and report anything it missed.
+- BricsCAD crashed twice during big jobs in December 2026. The agent works on copies, so nothing was lost, but expect the odd restart.
+- Very large drawings (around 300 000 objects) are slow and have to be dumped in parts.
+- Until `resources\blocks\` is filled, it draws simple stand-in symbols and labels them "NEW SYMBOL".
+- The BricsCAD connection (bricscad-mcp 0.2.0) is early-stage software.
+- Project notes are stored per PC, so two people on the same project don't share them yet.
 - Windows only.
 
 ## Troubleshooting
 
-| Problem | What to do |
+| Problem | Fix |
 |---|---|
 | The agent says the `bricscad` tools aren't available | Check `.mcp.json` has the right Python path. Restart Claude Code and approve the `bricscad` server. |
-| BricsCAD hangs opening a drawing | The drawing is open in your BricsCAD, or a stale `.dwl` file is left over from a crash. Close the drawing, then tell the agent. |
-| "BricsCAD not running" while its window is open | The connection restarted. Tell the agent to restart its BricsCAD. |
-| The office PC blocks a program | Tell IT which file. Use the python.org Python. The agent expects that signed build. |
-| The guard blocked an action | Read the reason. It is protecting an original. If the guard is wrong, raise an issue on GitHub. |
-| Asked about every LISP run | The guard isn't running. Check `python --version` in PowerShell. |
-| Too many questions | Say "quick mode", fill in a job brief, and update `firm-defaults.md`. |
+| BricsCAD hangs while opening a drawing | Either the drawing is open in your own BricsCAD, or a stale `.dwl` file was left behind by a crash. Close the drawing, then tell the agent. |
+| "BricsCAD not running", but its window is open | The connection restarted. Tell the agent to restart its BricsCAD. |
+| The office PC blocks a program | Tell IT which file was blocked. Make sure you're using Python from python.org, since that's the signed build the agent expects. |
+| The guard blocked an action | Read the reason it gives. If you think the guard got it wrong, raise an issue on GitHub. |
+| You're asked about every LISP run | The guard isn't running. Check `python --version` works in PowerShell. |
+| Too many questions | See [Getting fewer questions](#getting-fewer-questions). |
 
 ## Folder layout
 
@@ -169,13 +190,13 @@ C:\CAD-Agent\
   templates\job-brief.md  the job brief
   CLAUDE.md               the agent's main rules
   .claude\skills\         one folder per job type
-  .claude\agent\          firm defaults, tools, project memory, scratch space
+  .claude\agent\          firm defaults, tools, project notes, scratch space
   .claude\hooks\          the safety guard and its tests
 ```
 
-## Building on it
+## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). In short, edit the skills in plain English, keep client files out of git, and test changes on a past job before sharing them.
+See [CONTRIBUTING.md](CONTRIBUTING.md). The short version: the skills are written in plain English, so you can edit them directly. Keep client files out of git, and test any change on a past job before you share it.
 
 ## Credits
 
