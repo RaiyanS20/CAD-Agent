@@ -1,0 +1,52 @@
+# Client and project files stay on each PC. Never commit them.
+projects/*
+!projects/README.md
+reference projects/*
+!reference projects/README.md
+inbox/*
+!inbox/README.md
+resources/*
+!resources/blocks/
+!resources/standards/
+resources/blocks/*
+!resources/blocks/README.md
+resources/standards/*
+!resources/standards/README.md
+
+# Safety net: drawings, documents and archives never belong in this repo
+*.dwg
+*.dxf
+*.dwt
+*.pdf
+*.xlsx
+*.xls
+*.docx
+*.doc
+*.zip
+
+# The agent's per-project memory holds client details
+.claude/agent/projects/
+
+# Scratch work
+.claude/agent/work/
+
+# Machine-specific settings
+.mcp.json
+.claude/settings.local.json
+
+# One-off instructions for publishing this repo
+publish-to-github.md
+
+# CAD and system leftovers
+*.bak
+*.dwl
+*.dwl2
+*.sv$
+crash_report.txt
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini
+
+# Guard log
+.claude/hooks/*.log

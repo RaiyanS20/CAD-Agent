@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "bricscad": {
+      "type": "stdio",
+      "command": "C:\\Path\\To\\Python\\python.exe",
+      "args": ["-m", "bricscad_mcp"],
+      "timeout": 300000
+    }
+  }
+}

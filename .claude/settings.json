@@ -1,0 +1,55 @@
+{
+  "env": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "permissions": {
+    "allow": [
+      "mcp__bricscad__bricscad_status",
+      "mcp__bricscad__bricscad_start",
+      "mcp__bricscad__bricscad_list_*",
+      "mcp__bricscad__bricscad_open_drawing",
+      "mcp__bricscad__bricscad_close_drawing",
+      "mcp__bricscad__bricscad_drawing_info",
+      "mcp__bricscad__bricscad_query_entities",
+      "mcp__bricscad__bricscad_get_entity",
+      "mcp__bricscad__bricscad_read_attributes",
+      "mcp__bricscad__bricscad_find_text",
+      "mcp__bricscad__bricscad_audit_report",
+      "mcp__bricscad__bricscad_preview_image",
+      "mcp__bricscad__bricscad_create_entities",
+      "mcp__bricscad__bricscad_modify_entities",
+      "mcp__bricscad__bricscad_erase_entities",
+      "mcp__bricscad__bricscad_set_layer",
+      "mcp__bricscad__bricscad_set_attributes",
+      "mcp__bricscad__bricscad_undo",
+      "Edit(/projects/*/reports/**)",
+      "Edit(/projects/*/brief.md)",
+      "Edit(/.claude/agent/projects/**)",
+      "Edit(/.claude/agent/work/**)"
+    ],
+    "deny": [
+      "Edit(/projects/*/architect/**)",
+      "Edit(/projects/*/feedback/**)",
+      "Edit(/reference projects/**)",
+      "Edit(/resources/**)",
+      "Edit(/inbox/**)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.claude/settings.json)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__bricscad__bricscad_(run_lisp|save_drawing|export_dxf|plot_pdf)|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python",
+            "args": ["-B", "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.py"],
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
