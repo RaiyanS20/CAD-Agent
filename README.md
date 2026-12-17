@@ -2,16 +2,16 @@
 
 CAD Agent is an AI assistant for electrical drafting in BricsCAD. It runs inside Claude Code and works in its own BricsCAD window, taking care of the repetitive drafting. Design decisions are left to you.
 
-> **Status:** working prototype. It has been used on live projects, but there are still rough edges, so check everything it produces.
+> **Status:** working prototype. Constantly improving.
 
-## What it can do
+## What it does
 
 | Ask it to | You get |
 |---|---|
 | Set up a project | Project folders, the architect's files filed and locked, and a project memory file |
 | Clean a background | The architect's drawing stripped back to what you need and greyed out |
 | Run a revision | What changed between the architect's revisions, which of your items are affected, and proposed fixes |
-| Finalise after review | Your accept/reject decisions applied, the title block updated, and BOQ counts |
+| Finalise after review | Your accept/reject decisions applied. Can do legends and finalise BOQ if given access |
 | Draft a new layout | A first draft of small power, lighting or reticulation in the firm's drafting style |
 | Apply mark-ups | A reviewer's comments applied with each change marked, and anything it skipped flagged |
 
