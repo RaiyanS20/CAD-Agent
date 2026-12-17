@@ -2,7 +2,7 @@
 
 An AI assistant for electrical drafting in BricsCAD. It runs in Claude Code and controls its own BricsCAD window. It does the repetitive drafting, and you make every design decision.
 
-**Status: working prototype.** It has been used on live projects, but expect rough edges. Check everything it produces before it leaves the office. You sign the drawing, so you check it.
+**Status: working prototype.** It has been used on live projects, but expect rough edges. Check everything it produces.
 
 ## What it does
 
